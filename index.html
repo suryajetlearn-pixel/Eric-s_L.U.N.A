@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Online Space Museum — Journey Through Humanity's Greatest Discoveries</title>
+  <meta name="description" content="An immersive online space museum exploring humanity's greatest discoveries beyond Earth — from Galileo's telescope to the James Webb Space Telescope and beyond." />
+  <meta name="keywords" content="space museum, astronomy, NASA, Apollo, Hubble, space exploration, interactive" />
+  <meta property="og:title" content="The Online Space Museum" />
+  <meta property="og:description" content="Journey Through Humanity's Greatest Discoveries Beyond Earth" />
+  <meta property="og:type" content="website" />
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="dark-mode" data-theme="dark">
+
+  <!-- ============================================================
+       LOADING SCREEN
+       ============================================================ -->
+  <div id="loading-screen" role="status" aria-label="Loading the Space Museum">
+    <canvas id="loading-canvas"></canvas>
+    <div class="loading-content">
+      <div class="loading-rocket" aria-hidden="true">
+        <div class="rocket-body">
+          <div class="rocket-tip"></div>
+          <div class="rocket-window"></div>
+          <div class="rocket-fins"></div>
+          <div class="rocket-exhaust">
+            <div class="flame f1"></div>
+            <div class="flame f2"></div>
+            <div class="flame f3"></div>
+          </div>
+        </div>
+      </div>
+      <div class="loading-text">
+        <h1 class="loading-title">THE ONLINE SPACE MUSEUM</h1>
+        <p class="loading-subtitle">Preparing for launch...</p>
+        <div class="loading-bar-track" aria-hidden="true">
+          <div class="loading-bar-fill" id="loading-bar"></div>
+        </div>
+        <p class="loading-percent" id="loading-percent">0%</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SCROLL PROGRESS INDICATOR
+       ============================================================ -->
+  <div id="scroll-progress" role="progressbar" aria-label="Page scroll progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+    <div id="scroll-progress-bar"></div>
+  </div>
+
+  <!-- ============================================================
+       BACKGROUND CANVAS LAYERS
+       ============================================================ -->
+  <canvas id="starfield-canvas" aria-hidden="true"></canvas>
+  <canvas id="nebula-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Decorative Objects -->
+  <div class="floating-objects" aria-hidden="true">
+    <div class="floating-planet planet-1"></div>
+    <div class="floating-planet planet-2"></div>
+    <div class="floating-planet planet-3"></div>
+    <div class="asteroid asteroid-1">☄️</div>
+    <div class="asteroid asteroid-2">🌠</div>
+    <div class="satellite sat-1">🛰️</div>
+    <div class="satellite sat-2">🛸</div>
+  </div>
+
+  <!-- ============================================================
+       NAVIGATION
+       ============================================================ -->
+  <nav id="main-nav" role="navigation" aria-label="Main museum navigation">
+    <div class="nav-inner">
+      <a href="#hero" class="nav-logo" aria-label="The Online Space Museum — Home">
+        <span class="nav-logo-icon">🚀</span>
+        <span class="nav-logo-text">SPACE MUSEUM</span>
+      </a>
+
+      <button class="nav-hamburger" id="nav-hamburger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+      </button>
+
+      <ul class="nav-links" id="nav-links" role="list">
+        <li><a href="#hero" class="nav-link" data-section="hero">Home</a></li>
+        <li><a href="#timeline" class="nav-link" data-section="timeline">Timeline</a></li>
+        <li><a href="#interactive" class="nav-link" data-section="interactive">Interactive</a></li>
+        <li><a href="#quiz-section" class="nav-link" data-section="quiz">Quiz</a></li>
+        <li><a href="#achievements" class="nav-link" data-section="achievements">Achievements</a></li>
+      </ul>
+
+      <div class="nav-controls">
+        <!-- Search -->
+        <div class="nav-search-wrap">
+          <button class="nav-btn" id="search-toggle-btn" aria-label="Toggle search" title="Search exhibits">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+          <input type="search" id="search-input" class="nav-search-input" placeholder="Search exhibits..." aria-label="Search museum exhibits" />
+          <div id="search-results" class="search-results" role="listbox" aria-label="Search results"></div>
+        </div>
+        <!-- Sound -->
+        <button class="nav-btn" id="sound-toggle" aria-label="Toggle background music" title="Toggle sound">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <!-- Theme -->
+        <button class="nav-btn" id="theme-toggle" aria-label="Toggle light/dark mode" title="Toggle theme">
+          <span id="theme-icon">🌙</span>
+        </button>
+        <!-- Language -->
+        <select id="lang-select" class="nav-btn nav-lang" aria-label="Select language" title="Change language">
+          <option value="en">🌐 EN</option>
+          <option value="es">🌐 ES</option>
+          <option value="fr">🌐 FR</option>
+          <option value="de">🌐 DE</option>
+        </select>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ============================================================
+       HERO / LANDING SECTION
+       ============================================================ -->
+  <section id="hero" class="hero-section" aria-label="Museum entrance">
+    <div class="hero-content">
+      <div class="hero-badge" aria-label="Museum designation">
+        <span class="badge-dot"></span>
+        <span data-i18n="hero.badge">INTERACTIVE DIGITAL MUSEUM</span>
+      </div>
+      <h1 class="hero-title" id="hero-title">
+        <span class="title-line">The Online</span>
+        <span class="title-line title-accent">Space Museum</span>
+      </h1>
+      <p class="hero-subtitle" data-i18n="hero.subtitle">
+        Journey Through Humanity's Greatest Discoveries Beyond Earth
+      </p>
+      <div class="hero-stats" aria-label="Museum statistics">
+        <div class="hero-stat">
+          <span class="stat-number" data-target="35">0</span>
+          <span class="stat-label" data-i18n="hero.stat1">Historic Events</span>
+        </div>
+        <div class="hero-stat-divider" aria-hidden="true"></div>
+        <div class="hero-stat">
+          <span class="stat-number" data-target="415">0</span>
+          <span class="stat-label" data-i18n="hero.stat2">Years of History</span>
+        </div>
+        <div class="hero-stat-divider" aria-hidden="true"></div>
+        <div class="hero-stat">
+          <span class="stat-number" data-target="150">0</span>
+          <span class="stat-label" data-i18n="hero.stat3">Quiz Questions</span>
+        </div>
+      </div>
+      <div class="hero-cta-group">
+        <a href="#timeline" class="cta-btn cta-primary" id="begin-journey-btn" data-i18n="hero.cta">
+          <span class="cta-icon">🚀</span>
+          <span>Begin the Journey</span>
+          <span class="cta-ripple" aria-hidden="true"></span>
+        </a>
+        <a href="#interactive" class="cta-btn cta-secondary" data-i18n="hero.ctaSecondary">
+          <span class="cta-icon">🔭</span>
+          <span>Explore Simulations</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Animated Rocket -->
+    <div class="hero-rocket-scene" aria-hidden="true">
+      <div class="rocket-exhaust-trail"></div>
+      <div class="hero-rocket">
+        <div class="rocket-fire"></div>
+        <svg viewBox="0 0 80 200" xmlns="http://www.w3.org/2000/svg" class="rocket-svg">
+          <defs>
+            <linearGradient id="rocketGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" style="stop-color:#667eea;stop-opacity:1" />
+              <stop offset="100%" style="stop-color:#764ba2;stop-opacity:1" />
+            </linearGradient>
+            <linearGradient id="windowGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#a8edea;stop-opacity:0.9" />
+              <stop offset="100%" style="stop-color:#54a0ff;stop-opacity:0.7" />
+            </linearGradient>
+          </defs>
+          <!-- Rocket body -->
+          <ellipse cx="40" cy="160" rx="20" ry="8" fill="#444" opacity="0.5"/>
+          <rect x="20" y="80" width="40" height="80" rx="4" fill="url(#rocketGrad)"/>
+          <!-- Nose cone -->
+          <path d="M40 10 L60 80 L20 80 Z" fill="url(#rocketGrad)"/>
+          <!-- Window -->
+          <circle cx="40" cy="100" r="12" fill="url(#windowGrad)" stroke="#a8edea" stroke-width="2"/>
+          <circle cx="40" cy="100" r="7" fill="rgba(255,255,255,0.1)" stroke="none"/>
+          <!-- Fins -->
+          <path d="M20 130 L5 165 L20 155 Z" fill="#5f27cd"/>
+          <path d="M60 130 L75 165 L60 155 Z" fill="#5f27cd"/>
+          <!-- Stripes -->
+          <rect x="20" y="120" width="40" height="6" rx="2" fill="rgba(255,255,255,0.15)"/>
+          <rect x="20" y="140" width="40" height="4" rx="2" fill="rgba(255,255,255,0.1)"/>
+        </svg>
+      </div>
+      <div class="hero-planet"></div>
+      <div class="hero-stars-cluster" aria-hidden="true">
+        <span class="star-dot s1">✦</span>
+        <span class="star-dot s2">✦</span>
+        <span class="star-dot s3">✦</span>
+        <span class="star-dot s4">✦</span>
+        <span class="star-dot s5">✦</span>
+      </div>
+    </div>
+
+    <!-- Scroll Indicator -->
+    <div class="scroll-indicator" aria-label="Scroll to explore">
+      <div class="scroll-mouse" aria-hidden="true"><div class="scroll-wheel"></div></div>
+      <span data-i18n="hero.scroll">Scroll to Explore</span>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       MUSEUM TOOLBAR (Filter, Search, Random)
+       ============================================================ -->
+  <div id="museum-toolbar" class="museum-toolbar" role="toolbar" aria-label="Museum navigation tools">
+    <div class="toolbar-inner">
+      <div class="toolbar-filters" role="group" aria-label="Filter timeline by category">
+        <span class="toolbar-label" data-i18n="toolbar.filter">Filter:</span>
+        <button class="filter-btn active" data-filter="all" data-i18n="filter.all">All</button>
+        <button class="filter-btn" data-filter="Milestone" data-i18n="filter.milestone">Milestones</button>
+        <button class="filter-btn" data-filter="Science" data-i18n="filter.science">Science</button>
+        <button class="filter-btn" data-filter="Technology" data-i18n="filter.technology">Technology</button>
+        <button class="filter-btn" data-filter="Exploration" data-i18n="filter.exploration">Exploration</button>
+        <button class="filter-btn" data-filter="Future" data-i18n="filter.future">Future</button>
+      </div>
+      <div class="toolbar-actions">
+        <button class="toolbar-action-btn" id="random-exhibit-btn" aria-label="Jump to a random exhibit" title="Random exhibit">
+          🎲 <span data-i18n="toolbar.random">Random</span>
+        </button>
+        <button class="toolbar-action-btn" id="daily-mission-btn" aria-label="View today's featured mission" title="Daily mission">
+          ⭐ <span data-i18n="toolbar.daily">Today's Mission</span>
+        </button>
+        <button class="toolbar-action-btn" id="favorites-btn" aria-label="View your favorited exhibits">
+          ❤️ <span data-i18n="toolbar.favorites">Favorites</span>
+          <span class="favorites-count" id="favorites-count">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fun Fact Ticker -->
+  <div class="fun-facts-ticker" role="marquee" aria-label="Space fun facts">
+    <span class="ticker-label">🌟 FUN FACT:</span>
+    <span id="ticker-text" class="ticker-text"></span>
+  </div>
+
+  <!-- ============================================================
+       TIMELINE SECTION
+       ============================================================ -->
+  <main id="timeline" class="timeline-section" role="main" aria-label="Space exploration timeline">
+    <div class="section-header">
+      <div class="section-badge" aria-hidden="true">📅</div>
+      <h2 class="section-title" data-i18n="timeline.title">Timeline of Discovery</h2>
+      <p class="section-subtitle" data-i18n="timeline.subtitle">From Galileo's Telescope to the James Webb Space Telescope — 415 years of humanity reaching for the stars</p>
+    </div>
+
+    <!-- Timeline container — events injected by JS -->
+    <div class="timeline-container" id="timeline-container" role="list" aria-label="Timeline events"></div>
+  </main>
+
+  <!-- ============================================================
+       INTERACTIVE EXPERIENCES SECTION
+       ============================================================ -->
+  <section id="interactive" class="interactive-section" aria-label="Interactive space simulations">
+    <div class="section-header">
+      <div class="section-badge" aria-hidden="true">🎮</div>
+      <h2 class="section-title" data-i18n="interactive.title">Interactive Lab</h2>
+      <p class="section-subtitle" data-i18n="interactive.subtitle">Explore, simulate, and experiment with the wonders of space</p>
+    </div>
+
+    <!-- Simulation Tabs -->
+    <div class="sim-tabs" role="tablist" aria-label="Simulation selection">
+      <button class="sim-tab active" role="tab" aria-selected="true" aria-controls="sim-solar" data-sim="solar" id="tab-solar">☀️ Solar System</button>
+      <button class="sim-tab" role="tab" aria-selected="false" aria-controls="sim-rocket" data-sim="rocket" id="tab-rocket">🚀 Rocket Launch</button>
+      <button class="sim-tab" role="tab" aria-selected="false" aria-controls="sim-moon" data-sim="moon" id="tab-moon">🌕 Moon Phases</button>
+      <button class="sim-tab" role="tab" aria-selected="false" aria-controls="sim-blackhole" data-sim="blackhole" id="tab-blackhole">🌀 Black Hole</button>
+      <button class="sim-tab" role="tab" aria-selected="false" aria-controls="sim-rover" data-sim="rover" id="tab-rover">🤖 Mars Rover</button>
+      <button class="sim-tab" role="tab" aria-selected="false" aria-controls="sim-planets" data-sim="planets" id="tab-planets">🪐 Planet Scale</button>
+    </div>
+
+    <div class="sim-panels">
+      <!-- Solar System -->
+      <div id="sim-solar" class="sim-panel active" role="tabpanel" aria-labelledby="tab-solar">
+        <div class="sim-header">
+          <h3>☀️ Solar System Orrery</h3>
+          <p>Watch the planets orbit the Sun in real time. Click any planet for details.</p>
+        </div>
+        <div class="sim-canvas-wrap">
+          <canvas id="solar-canvas" width="900" height="520" aria-label="Animated solar system"></canvas>
+          <div id="planet-tooltip" class="planet-tooltip" aria-live="polite"></div>
+        </div>
+        <div class="sim-controls">
+          <label for="orbit-speed" class="sim-ctrl-label">Orbit Speed:</label>
+          <input type="range" id="orbit-speed" min="0.1" max="5" step="0.1" value="1" aria-label="Orbit speed" />
+          <span id="orbit-speed-val">1×</span>
+          <button class="sim-btn" id="solar-pause-btn">⏸ Pause</button>
+          <button class="sim-btn" id="solar-reset-btn">↺ Reset</button>
+        </div>
+      </div>
+
+      <!-- Rocket Launch -->
+      <div id="sim-rocket" class="sim-panel" role="tabpanel" aria-labelledby="tab-rocket">
+        <div class="sim-header">
+          <h3>🚀 Rocket Launch Simulator</h3>
+          <p>Design and launch your rocket! Adjust fuel and thrust to reach orbit.</p>
+        </div>
+        <div class="sim-canvas-wrap">
+          <canvas id="rocket-canvas" width="900" height="520" aria-label="Rocket launch simulation"></canvas>
+          <div class="rocket-hud" aria-live="polite">
+            <div class="hud-item"><span class="hud-label">Altitude</span><span id="hud-altitude">0 km</span></div>
+            <div class="hud-item"><span class="hud-label">Speed</span><span id="hud-speed">0 km/h</span></div>
+            <div class="hud-item"><span class="hud-label">Fuel</span><span id="hud-fuel">100%</span></div>
+            <div class="hud-item"><span class="hud-label">Stage</span><span id="hud-stage">Pre-launch</span></div>
+          </div>
+        </div>
+        <div class="sim-controls">
+          <label for="thrust-slider" class="sim-ctrl-label">Thrust:</label>
+          <input type="range" id="thrust-slider" min="10" max="100" step="5" value="75" aria-label="Rocket thrust" />
+          <span id="thrust-val">75%</span>
+          <button class="sim-btn sim-btn-launch" id="rocket-launch-btn">🚀 LAUNCH!</button>
+          <button class="sim-btn" id="rocket-reset-btn">↺ Reset</button>
+        </div>
+      </div>
+
+      <!-- Moon Phases -->
+      <div id="sim-moon" class="sim-panel" role="tabpanel" aria-labelledby="tab-moon">
+        <div class="sim-header">
+          <h3>🌕 Moon Phase Simulator</h3>
+          <p>Travel through the lunar cycle and learn each phase.</p>
+        </div>
+        <div class="sim-canvas-wrap">
+          <canvas id="moon-canvas" width="900" height="520" aria-label="Moon phase simulator"></canvas>
+          <div id="moon-phase-info" class="moon-phase-info" aria-live="polite"></div>
+        </div>
+        <div class="sim-controls">
+          <button class="sim-btn" id="moon-prev-btn">◀ Previous</button>
+          <span id="moon-phase-name" style="color:#f9ca24;font-weight:700;font-family:'Orbitron',monospace;min-width:180px;text-align:center;">New Moon</span>
+          <button class="sim-btn" id="moon-next-btn">Next ▶</button>
+          <button class="sim-btn" id="moon-auto-btn">▶ Auto</button>
+        </div>
+      </div>
+
+      <!-- Black Hole -->
+      <div id="sim-blackhole" class="sim-panel" role="tabpanel" aria-labelledby="tab-blackhole">
+        <div class="sim-header">
+          <h3>🌀 Black Hole Visualization</h3>
+          <p>Explore gravitational lensing and the event horizon of a black hole.</p>
+        </div>
+        <div class="sim-canvas-wrap">
+          <canvas id="blackhole-canvas" width="900" height="520" aria-label="Black hole visualization"></canvas>
+        </div>
+        <div class="sim-controls">
+          <label for="bh-mass" class="sim-ctrl-label">Mass:</label>
+          <input type="range" id="bh-mass" min="50" max="200" step="10" value="100" aria-label="Black hole mass" />
+          <span id="bh-mass-val">100 M☉</span>
+          <label for="bh-particles" class="sim-ctrl-label">Particles:</label>
+          <input type="range" id="bh-particles" min="20" max="200" step="10" value="80" aria-label="Number of particles" />
+        </div>
+      </div>
+
+      <!-- Mars Rover -->
+      <div id="sim-rover" class="sim-panel" role="tabpanel" aria-labelledby="tab-rover">
+        <div class="sim-header">
+          <h3>🤖 Mars Rover Control</h3>
+          <p>Drive the rover across the Martian surface! Use arrow keys or WASD — or the buttons below.</p>
+        </div>
+        <div class="sim-canvas-wrap">
+          <canvas id="rover-canvas" width="900" height="520" aria-label="Mars rover simulator" tabindex="0"></canvas>
+          <div class="rover-hud" aria-live="polite">
+            <div class="hud-item"><span class="hud-label">Distance</span><span id="rover-distance">0 m</span></div>
+            <div class="hud-item"><span class="hud-label">Battery</span><span id="rover-battery">100%</span></div>
+            <div class="hud-item"><span class="hud-label">Samples</span><span id="rover-samples">0</span></div>
+          </div>
+        </div>
+        <div class="sim-controls rover-controls">
+          <div class="rover-dpad">
+            <button class="dpad-btn" data-dir="up" aria-label="Move forward">▲</button>
+            <div class="dpad-row">
+              <button class="dpad-btn" data-dir="left" aria-label="Turn left">◄</button>
+              <button class="dpad-btn dpad-center" data-dir="stop" aria-label="Stop">■</button>
+              <button class="dpad-btn" data-dir="right" aria-label="Turn right">►</button>
+            </div>
+            <button class="dpad-btn" data-dir="down" aria-label="Move backward">▼</button>
+          </div>
+          <button class="sim-btn" id="rover-sample-btn">🧪 Collect Sample</button>
+          <button class="sim-btn" id="rover-reset-btn">↺ Reset Rover</button>
+        </div>
+      </div>
+
+      <!-- Planet Scale -->
+      <div id="sim-planets" class="sim-panel" role="tabpanel" aria-labelledby="tab-planets">
+        <div class="sim-header">
+          <h3>🪐 Planet Scale Comparison</h3>
+          <p>Compare the sizes of planets in our solar system relative to each other.</p>
+        </div>
+        <div class="sim-canvas-wrap">
+          <canvas id="planets-canvas" width="900" height="520" aria-label="Planet size comparison"></canvas>
+        </div>
+        <div class="sim-controls">
+          <label class="sim-ctrl-label">Compare with Earth:</label>
+          <button class="sim-btn active" data-planet-compare="all" id="compare-all-btn">All Planets</button>
+          <button class="sim-btn" data-planet-compare="inner">Inner System</button>
+          <button class="sim-btn" data-planet-compare="outer">Outer System</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       QUIZ SECTION
+       ============================================================ -->
+  <section id="quiz-section" class="quiz-section" aria-label="Space knowledge quiz">
+    <div class="section-header">
+      <div class="section-badge" aria-hidden="true">🎓</div>
+      <h2 class="section-title" data-i18n="quiz.title">Space Knowledge Challenge</h2>
+      <p class="section-subtitle" data-i18n="quiz.subtitle">Test what you've learned — 30 random questions from our 150+ question bank</p>
+    </div>
+
+    <!-- Quiz Start Screen -->
+    <div id="quiz-start" class="quiz-start-screen">
+      <div class="quiz-start-card glass-card">
+        <div class="quiz-start-icon" aria-hidden="true">🚀</div>
+        <h3 data-i18n="quiz.ready">Ready for Launch?</h3>
+        <ul class="quiz-info-list">
+          <li>📋 <strong>30 questions</strong> randomly selected from 150+</li>
+          <li>⏱️ <strong>No time limit</strong> — take your time</li>
+          <li>🎯 <strong>Multiple question types</strong> — MC, T/F, and more</li>
+          <li>📊 <strong>Detailed explanations</strong> for every answer</li>
+          <li>🏆 <strong>Earn achievements</strong> based on your score</li>
+        </ul>
+        <button class="cta-btn cta-primary" id="start-quiz-btn" data-i18n="quiz.start">
+          <span>🚀</span> Start the Quiz
+        </button>
+      </div>
+    </div>
+
+    <!-- Quiz Active Screen -->
+    <div id="quiz-active" class="quiz-active-screen" style="display:none;" role="main" aria-label="Quiz questions">
+      <div class="quiz-progress-header">
+        <div class="quiz-progress-track" role="progressbar" aria-label="Quiz progress" aria-valuenow="0" aria-valuemin="0" aria-valuemax="30">
+          <div class="quiz-progress-fill" id="quiz-progress-fill"></div>
+        </div>
+        <span class="quiz-counter" id="quiz-counter">Question 1 of 30</span>
+        <span class="quiz-score-live" id="quiz-score-live">Score: 0</span>
+      </div>
+
+      <div id="quiz-question-card" class="quiz-question-card glass-card" aria-live="polite">
+        <div class="question-category" id="q-category"></div>
+        <h3 class="question-text" id="q-text"></h3>
+        <div class="question-options" id="q-options" role="group" aria-label="Answer options"></div>
+        <button class="sim-btn quiz-next-btn" id="quiz-next-btn" style="display:none;" data-i18n="quiz.next">Next Question ▶</button>
+      </div>
+    </div>
+
+    <!-- Quiz Results Screen -->
+    <div id="quiz-results" class="quiz-results-screen" style="display:none;" aria-label="Quiz results">
+      <div class="results-card glass-card">
+        <div class="results-trophy" id="results-trophy" aria-hidden="true">🏆</div>
+        <h3 class="results-title" id="results-title">Mission Complete!</h3>
+        <div class="results-score-ring" aria-label="Your score">
+          <svg viewBox="0 0 120 120" class="score-ring-svg">
+            <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="8"/>
+            <circle cx="60" cy="60" r="54" fill="none" stroke="#a29bfe" stroke-width="8" stroke-linecap="round"
+                    stroke-dasharray="339.3" stroke-dashoffset="339.3" id="score-ring-circle"
+                    transform="rotate(-90 60 60)"/>
+          </svg>
+          <div class="score-ring-text">
+            <span id="results-percent">0%</span>
+            <span class="score-ring-grade" id="results-grade">A+</span>
+          </div>
+        </div>
+        <div class="results-stats">
+          <div class="result-stat"><span class="rs-num" id="rs-correct">0</span><span class="rs-label">Correct</span></div>
+          <div class="result-stat"><span class="rs-num" id="rs-wrong">0</span><span class="rs-label">Wrong</span></div>
+          <div class="result-stat"><span class="rs-num" id="rs-time">0s</span><span class="rs-label">Time</span></div>
+        </div>
+        <div id="results-review" class="results-review" aria-label="Answer review"></div>
+        <div class="results-actions">
+          <button class="cta-btn cta-primary" id="retry-quiz-btn" data-i18n="quiz.retry">🔄 New Quiz</button>
+          <button class="cta-btn cta-secondary" id="view-achievements-btn" data-i18n="quiz.achievements">🏆 View Achievements</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       ACHIEVEMENTS SECTION
+       ============================================================ -->
+  <section id="achievements" class="achievements-section" aria-label="Museum achievements">
+    <div class="section-header">
+      <div class="section-badge" aria-hidden="true">🏅</div>
+      <h2 class="section-title" data-i18n="achieve.title">Your Achievements</h2>
+      <p class="section-subtitle" data-i18n="achieve.subtitle">Explore the museum, complete the quiz, and interact with exhibits to earn badges</p>
+    </div>
+    <div class="achievements-grid" id="achievements-grid" role="list" aria-label="Achievement badges"></div>
+    <div class="achievements-progress">
+      <div class="ap-label">Museum Completion: <span id="completion-percent">0%</span></div>
+      <div class="ap-track" role="progressbar" aria-label="Museum completion" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
+        <div class="ap-fill" id="ap-fill"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER
+       ============================================================ -->
+  <footer class="museum-footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <span class="footer-logo-icon">🚀</span>
+        <span>The Online Space Museum</span>
+      </div>
+      <p class="footer-tagline">"We are all made of star stuff." — Carl Sagan</p>
+      <div class="footer-stats">
+        <span>📍 Established 2024</span>
+        <span>🌍 Open to Everyone, Everywhere</span>
+        <span>🌌 Powered by Human Curiosity</span>
+      </div>
+      <div class="footer-museum-info">
+        <span id="visit-counter">Museum Visits: <strong id="visit-num">Loading...</strong></span>
+        <span id="last-position-info">Last visited: <strong id="last-exhibit">None</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       AI MUSEUM GUIDE (ARIA)
+       ============================================================ -->
+  <div id="ai-guide" class="ai-guide" role="complementary" aria-label="AI Museum Guide ARIA">
+    <!-- Avatar Button -->
+    <button class="ai-avatar-btn" id="ai-toggle-btn" aria-label="Toggle AI Museum Guide" aria-expanded="false" aria-controls="ai-chat-window" title="Chat with ARIA — your AI Museum Guide">
+      <div class="ai-avatar-ring"></div>
+      <div class="ai-avatar-face">🤖</div>
+      <div class="ai-avatar-badge">ARIA</div>
+      <div class="ai-pulse-ring" aria-hidden="true"></div>
+    </button>
+
+    <!-- Chat Window -->
+    <div id="ai-chat-window" class="ai-chat-window glass-card" style="display:none;" role="dialog" aria-label="ARIA AI Guide chat" aria-modal="false">
+      <div class="ai-chat-header">
+        <div class="ai-chat-avatar" aria-hidden="true">🤖</div>
+        <div class="ai-chat-info">
+          <h4>ARIA</h4>
+          <span class="ai-status">● Online</span>
+        </div>
+        <div class="ai-chat-controls">
+          <button class="ai-ctrl-btn" id="ai-voice-btn" aria-label="Toggle voice response" title="Voice on/off">🔈</button>
+          <button class="ai-ctrl-btn" id="ai-mic-btn" aria-label="Use voice command" title="Speak to ARIA">🎤</button>
+          <button class="ai-ctrl-btn" id="ai-close-btn" aria-label="Close chat window">✕</button>
+        </div>
+      </div>
+      <div class="ai-chat-messages" id="ai-messages" role="log" aria-label="Chat history" aria-live="polite"></div>
+      <div class="ai-voice-indicator" id="ai-voice-indicator" style="display:none;" aria-live="polite">
+        <div class="voice-bars" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <span>Listening...</span>
+      </div>
+      <div class="ai-chat-input-row">
+        <input type="text" id="ai-input" class="ai-input" placeholder="Ask me anything about space..." aria-label="Message to ARIA" autocomplete="off" />
+        <button class="ai-send-btn" id="ai-send-btn" aria-label="Send message">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+      </div>
+      <div class="ai-quick-prompts" aria-label="Quick questions">
+        <button class="ai-quick-btn" data-prompt="Tell me about Apollo 11">Apollo 11</button>
+        <button class="ai-quick-btn" data-prompt="Who was the first human in space?">First Human</button>
+        <button class="ai-quick-btn" data-prompt="Explain the James Webb Telescope">James Webb</button>
+        <button class="ai-quick-btn" data-prompt="Start the quiz">Take Quiz</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       TOAST / NOTIFICATION SYSTEM
+       ============================================================ -->
+  <div id="toast-container" class="toast-container" aria-live="assertive" aria-atomic="true" role="alert"></div>
+
+  <!-- Favorites Modal -->
+  <div id="favorites-modal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-label="Your favorite exhibits">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3>❤️ Your Favorite Exhibits</h3>
+        <button class="modal-close-btn" id="close-favorites-btn" aria-label="Close favorites">✕</button>
+      </div>
+      <div id="favorites-list" class="favorites-list"></div>
+    </div>
+  </div>
+
+  <!-- Daily Mission Modal -->
+  <div id="daily-modal" class="modal-overlay" style="display:none;" role="dialog" aria-modal="true" aria-label="Today's featured mission">
+    <div class="modal-content glass-card">
+      <div class="modal-header">
+        <h3>⭐ Today's Featured Mission</h3>
+        <button class="modal-close-btn" id="close-daily-btn" aria-label="Close daily mission">✕</button>
+      </div>
+      <div id="daily-mission-content" class="daily-mission-content"></div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="spaceData.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
